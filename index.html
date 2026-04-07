@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watermarkly • Professional Watermark Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark bg-zinc-950 text-zinc-100 min-h-screen flex flex-col">
+    <!-- HEADER / NAVBAR -->
+    <header class="border-b border-white/10 bg-white/5 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex items-center justify-between">
+            
+            <!-- Logo + Title -->
+            <div class="flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-inner">✧</div>
+                <h1 class="text-3xl font-light tracking-[-1px]" style="font-family: 'Indie Flower', cursive;">Watermarkly</h1>
+                <span class="text-xs font-medium px-2.5 py-0.5 bg-white/10 text-white/70 rounded-full">PRO</span>
+            </div>
+
+            <div class="flex items-center gap-x-8">
+                <!-- Mode Toggle -->
+                <button onclick="toggleTheme()" 
+                        class="flex items-center gap-x-2 text-sm font-medium hover:text-white transition-colors">
+                    <span id="theme-icon" class="text-xl">☀️</span>
+                    <span id="theme-text" class="hidden sm:inline">Light Mode</span>
+                </button>
+
+                <!-- Export / Import Settings -->
+                <button onclick="exportSettings()" 
+                        class="flex items-center gap-x-2 px-4 py-2 text-sm font-medium rounded-3xl bg-white/10 hover:bg-white/20 transition-all active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2 2 2 0 01-2 2v-3m5 0v3m-5-3h5M14 7h5a2 2 0 012 2v9a2 2 0 01-2 2v-3m-5 0v3" />
+                    </svg>
+                    <span class="hidden sm:inline">Save Settings</span>
+                </button>
+
+                <button onclick="importSettings()" 
+                        class="flex items-center gap-x-2 px-4 py-2 text-sm font-medium rounded-3xl bg-white/10 hover:bg-white/20 transition-all active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v-4m0 0l4 4m-4-4l4-4m12 0v4m0 0l-4-4m4 4l-4 4" />
+                    </svg>
+                    <span class="hidden sm:inline">Load</span>
+                </button>
+
+                <!-- Reset -->
+                <button onclick="resetAll()" 
+                        class="flex items-center gap-x-2 px-5 py-2 text-sm font-medium text-red-400 hover:text-red-300 rounded-3xl border border-red-400/30 hover:border-red-400/60 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.058 11H1M12 3v2m0 16v2m9-9H15m-6 0a8 8 0 01-7.714-6.314" />
+                    </svg>
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 flex max-w-screen-2xl mx-auto w-full px-4 sm:px-8 py-6 gap-6 overflow-hidden">
+        
+        <!-- LEFT CONTROLS PANEL -->
+        <div class="w-full lg:w-80 xl:w-96 bg-white/5 backdrop-blur-3xl border border-white/10 rounded-3xl p-6 flex flex-col gap-8 shadow-2xl h-full overflow-y-auto custom-scrollbar">
+            
+            <!-- UPLOAD SECTION -->
+            <div>
+                <div class="flex justify-between items-baseline mb-3">
+                    <h2 class="text-lg font-semibold tracking-tight">Source Image</h2>
+                    <span onclick="triggerUpload()" class="text-xs px-3 py-1 bg-white/10 hover:bg-violet-500 rounded-3xl cursor-pointer transition-colors flex items-center gap-x-1">
+                        <span class="text-base">📤</span>
+                        Replace
+                    </span>
+                </div>
+                
+                <!-- Hidden file input -->
+                <input type="file" id="image-upload" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleFileSelect(event)">
+                
+                <div id="upload-zone" 
+                     onclick="triggerUpload()"
+                     class="border-2 border-dashed border-white/30 hover:border-violet-400 rounded-3xl p-8 text-center transition-all cursor-pointer group">
+                    <div class="mx-auto w-14 h-14 flex items-center justify-center bg-white/10 rounded-2xl mb-4 group-active:scale-95 transition-transform">
+                        📸
+                    </div>
+                    <p class="font-medium text-white">Drop image or click to upload</p>
+                    <p class="text-xs text-zinc-400 mt-1">PNG • JPG • WEBP • Max 50MB</p>
+                </div>
+            </div>
+
+            <!-- WATERMARK SECTIONS -->
+            <div class="space-y-8">
+                
+                <!-- TEXT WATERMARK -->
+                <div class="bg-white/5 border border-white/10 rounded-3xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-x-3">
+                            <span class="text-2xl">𝐓</span>
+                            <h3 class="font-semibold">Text Watermark</h3>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="text-toggle" checked onchange="toggleTextEnabled()" class="sr-only peer">
+                            <div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-violet-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-500"></div>
+                        </label>
+                    </div>
+                    
+                    <input id="text-input" 
+                           type="text" 
+                           value="© Watermarkly"
+                           oninput="updateTextWatermark()"
+                           class="w-full bg-white/10 border border-transparent focus:border-violet-400 rounded-2xl px-4 py-3 text-lg outline-none transition-all"
+                           style="font-family: 'Indie Flower', cursive;">
+                    
+                    <!-- Text color -->
+                    <div class="flex items-center gap-x-3 mt-4">
+                        <span class="text-xs font-medium text-zinc-400">COLOR</span>
+                        <input id="text-color" type="color" value="#ffffff" onchange="updateTextWatermark()" class="w-9 h-9 bg-transparent border-0 p-0 cursor-pointer">
+                    </div>
+                    
+                    <!-- Text controls -->
+                    <div class="mt-6 grid grid-cols-2 gap-6">
+                        <!-- Size -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="font-medium">SIZE</span>
+                                <span id="text-size-value" class="font-mono">25%</span>
+                            </div>
+                            <input type="range" id="text-size" min="5" max="50" value="25" step="1" 
+                                   oninput="updateTextWatermark(); updateSliderValue(this, 'text-size-value', '%')" 
+                                   class="w-full accent-violet-500">
+                        </div>
+                        
+                        <!-- Opacity -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="font-medium">OPACITY</span>
+                                <span id="text-opacity-value" class="font-mono">65%</span>
+                            </div>
+                            <input type="range" id="text-opacity" min="10" max="100" value="65" step="5" 
+                                   oninput="updateTextWatermark(); updateSliderValue(this, 'text-opacity-value', '%')" 
+                                   class="w-full accent-violet-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Rotation -->
+                    <div class="mt-4">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="font-medium">ROTATION</span>
+                            <span id="text-rotation-value" class="font-mono">0°</span>
+                        </div>
+                        <input type="range" id="text-rotation" min="-90" max="90" value="0" step="1" 
+                               oninput="updateTextWatermark(); updateSliderValue(this, 'text-rotation-value', '°')" 
+                               class="w-full accent-violet-500">
+                    </div>
+                    
+                    <!-- Position Presets -->
+                    <div class="mt-6">
+                        <p class="text-xs font-medium mb-2 text-zinc-400">POSITION (center anchor)</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setPositionPreset('text', 0.1, 0.1)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↖</button>
+                            <button onclick="setPositionPreset('text', 0.5, 0.1)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↑</button>
+                            <button onclick="setPositionPreset('text', 0.9, 0.1)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↗</button>
+                            
+                            <button onclick="setPositionPreset('text', 0.1, 0.5)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">←</button>
+                            <button onclick="setPositionPreset('text', 0.5, 0.5)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">◉</button>
+                            <button onclick="setPositionPreset('text', 0.9, 0.5)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">→</button>
+                            
+                            <button onclick="setPositionPreset('text', 0.1, 0.9)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↙</button>
+                            <button onclick="setPositionPreset('text', 0.5, 0.9)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↓</button>
+                            <button onclick="setPositionPreset('text', 0.9, 0.9)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↘</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Fine position sliders -->
+                    <div class="grid grid-cols-2 gap-4 mt-6 text-xs">
+                        <div>
+                            <span class="font-medium">X POSITION</span>
+                            <input type="range" id="text-x" min="0" max="100" value="80" step="1" 
+                                   oninput="updateTextPosition()" class="w-full accent-violet-500 mt-1">
+                            <span id="text-x-val" class="font-mono text-[10px]">80%</span>
+                        </div>
+                        <div>
+                            <span class="font-medium">Y POSITION</span>
+                            <input type="range" id="text-y" min="0" max="100" value="85" step="1" 
+                                   oninput="updateTextPosition()" class="w-full accent-violet-500 mt-1">
+                            <span id="text-y-val" class="font-mono text-[10px]">85%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- LOGO WATERMARK -->
+                <div class="bg-white/5 border border-white/10 rounded-3xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-x-3">
+                            <span class="text-2xl">🖼️</span>
+                            <h3 class="font-semibold">Logo Watermark</h3>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="logo-toggle" onchange="toggleLogoEnabled()" class="sr-only peer">
+                            <div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-violet-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-500"></div>
+                        </label>
+                    </div>
+                    
+                    <div id="logo-upload-area" onclick="triggerLogoUpload()" 
+                         class="border border-dashed border-white/30 hover:border-violet-400 rounded-2xl p-6 text-center cursor-pointer transition-all">
+                        <input type="file" id="logo-upload" accept="image/png,image/svg+xml" class="hidden" onchange="handleLogoSelect(event)">
+                        <div class="text-4xl mb-3">📤</div>
+                        <p class="text-sm font-medium">Upload custom logo</p>
+                        <p class="text-xs text-zinc-400">Transparent PNG recommended</p>
+                    </div>
+                    
+                    <!-- Logo preview -->
+                    <div id="logo-preview" class="hidden mt-4 flex items-center gap-x-3 bg-white/10 rounded-2xl p-3">
+                        <canvas id="logo-thumb" width="48" height="48" class="rounded-xl bg-white/10"></canvas>
+                        <div>
+                            <p class="text-xs font-medium">Your logo</p>
+                            <button onclick="removeLogo()" class="text-red-400 text-xs hover:underline">Remove</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Logo controls (shown only when logo uploaded) -->
+                    <div id="logo-controls" class="hidden mt-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-medium">SIZE</span>
+                                    <span id="logo-size-value" class="font-mono">15%</span>
+                                </div>
+                                <input type="range" id="logo-size" min="5" max="40" value="15" step="1" 
+                                       oninput="updateLogoWatermark(); updateSliderValue(this, 'logo-size-value', '%')" 
+                                       class="w-full accent-violet-500">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-medium">OPACITY</span>
+                                    <span id="logo-opacity-value" class="font-mono">55%</span>
+                                </div>
+                                <input type="range" id="logo-opacity" min="10" max="100" value="55" step="5" 
+                                       oninput="updateLogoWatermark(); updateSliderValue(this, 'logo-opacity-value', '%')" 
+                                       class="w-full accent-violet-500">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="font-medium">ROTATION</span>
+                                <span id="logo-rotation-value" class="font-mono">0°</span>
+                            </div>
+                            <input type="range" id="logo-rotation" min="-90" max="90" value="0" step="1" 
+                                   oninput="updateLogoWatermark(); updateSliderValue(this, 'logo-rotation-value', '°')" 
+                                   class="w-full accent-violet-500">
+                        </div>
+                        
+                        <!-- Logo Position Presets -->
+                        <div class="mt-6">
+                            <p class="text-xs font-medium mb-2 text-zinc-400">POSITION (center anchor)</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setPositionPreset('logo', 0.1, 0.1)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↖</button>
+                                <button onclick="setPositionPreset('logo', 0.5, 0.1)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↑</button>
+                                <button onclick="setPositionPreset('logo', 0.9, 0.1)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↗</button>
+                                
+                                <button onclick="setPositionPreset('logo', 0.1, 0.5)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">←</button>
+                                <button onclick="setPositionPreset('logo', 0.5, 0.5)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">◉</button>
+                                <button onclick="setPositionPreset('logo', 0.9, 0.5)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">→</button>
+                                
+                                <button onclick="setPositionPreset('logo', 0.1, 0.9)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↙</button>
+                                <button onclick="setPositionPreset('logo', 0.5, 0.9)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↓</button>
+                                <button onclick="setPositionPreset('logo', 0.9, 0.9)" class="aspect-square bg-white/10 hover:bg-white/20 rounded-2xl text-2xl flex items-center justify-center transition-all active:scale-95">↘</button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mt-6 text-xs">
+                            <div>
+                                <span class="font-medium">X POSITION</span>
+                                <input type="range" id="logo-x" min="0" max="100" value="15" step="1" 
+                                       oninput="updateLogoPosition()" class="w-full accent-violet-500 mt-1">
+                                <span id="logo-x-val" class="font-mono text-[10px]">15%</span>
+                            </div>
+                            <div>
+                                <span class="font-medium">Y POSITION</span>
+                                <input type="range" id="logo-y" min="0" max="100" value="15" step="1" 
+                                       oninput="updateLogoPosition()" class="w-full accent-violet-500 mt-1">
+                                <span id="logo-y-val" class="font-mono text-[10px]">15%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DOWNLOAD SECTION -->
+            <div class="mt-auto pt-6 border-t border-white/10">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-lg font-semibold tracking-tight">Export</h2>
+                    <select id="output-format" class="bg-white/10 border-none text-white text-sm rounded-3xl px-4 py-2 focus:ring-2 focus:ring-violet-400">
+                        <option value="png">PNG (lossless)</option>
+                        <option value="jpeg">JPG (high quality)</option>
+                        <option value="webp">WEBP (modern)</option>
+                    </select>
+                </div>
+                
+                <button onclick="downloadImage()" 
+                        class="w-full h-14 bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 rounded-3xl text-lg font-semibold flex items-center justify-center gap-x-3 shadow-lg shadow-violet-500/30 transition-all active:scale-[0.97]">
+                    <span>DOWNLOAD ORIGINAL RESOLUTION</span>
+                    <span class="text-2xl">↓</span>
+                </button>
+                
+                <p class="text-center text-[10px] text-zinc-400 mt-4">No compression • Original dimensions preserved</p>
+            </div>
+        </div>
+        
+        <!-- PREVIEW AREA -->
+        <div class="flex-1 flex flex-col">
+            <div id="preview-container" 
+                 class="flex-1 bg-zinc-900 rounded-3xl border border-white/10 shadow-inner flex items-center justify-center relative overflow-hidden min-h-[500px]">
+                
+                <!-- Empty state -->
+                <div id="empty-state" class="text-center max-w-xs">
+                    <div class="mx-auto mb-8 w-24 h-24 rounded-3xl bg-gradient-to-br from-violet-400/10 to-indigo-400/10 flex items-center justify-center text-6xl animate-pulse">📸</div>
+                    <h3 class="text-3xl font-light mb-3" style="font-family: 'Indie Flower', cursive;">Ready to watermark?</h3>
+                    <p class="text-zinc-400">Upload an image to start. Live preview updates instantly.</p>
+                    <div onclick="triggerUpload()" 
+                         class="mt-8 mx-auto inline-flex items-center gap-x-2 px-6 py-3 bg-white/10 hover:bg-white/20 rounded-3xl text-sm font-medium cursor-pointer">
+                        <span class="text-xl">📤</span>
+                        Choose image
+                    </div>
+                </div>
+                
+                <!-- Canvas Preview -->
+                <canvas id="preview-canvas" width="800" height="600" 
+                        class="hidden max-h-full max-w-full shadow-2xl rounded-3xl border border-white/10"></canvas>
+                
+                <!-- Live badge -->
+                <div id="live-badge" class="hidden absolute top-6 right-6 bg-emerald-400 text-emerald-950 text-xs font-bold px-4 h-7 rounded-3xl flex items-center shadow-lg">
+                    <div class="w-2 h-2 bg-emerald-950 rounded-full mr-1.5 animate-pulse"></div>
+                    LIVE PREVIEW
+                </div>
+                
+                <!-- Drag & drop overlay (shown when dragging) -->
+                <div id="drop-overlay" 
+                     class="hidden absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center text-white text-2xl font-medium rounded-3xl">
+                    Drop your image here
+                </div>
+            </div>
+            
+            <!-- Footer info -->
+            <div class="flex items-center justify-between text-xs text-zinc-400 mt-4 px-2">
+                <div>Powered by Canvas API • Client-side • Zero data sent</div>
+                <div onclick="undoLast()" class="flex items-center cursor-pointer hover:text-white">
+                    <span class="mr-1">↩</span> Undo last change
+                </div>
+                <div class="flex items-center">
+                    <span class="font-mono">v1.2</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

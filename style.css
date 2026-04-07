@@ -1,0 +1,40 @@
+/* style.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --tw-ring-color: rgb(124 58 237);
+    }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgb(124 58 237);
+    border-radius: 20px;
+}
+
+#preview-canvas {
+    image-rendering: crisp-edges;
+    box-shadow: 25px 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+input[type="range"] {
+    accent-color: rgb(124 58 237);
+}
+
+/* Glassmorphism enhancement */
+.backdrop-blur-3xl {
+    backdrop-filter: blur(24px);
+}
+
+/* Smooth transitions for all interactive elements */
+button, input, select {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
